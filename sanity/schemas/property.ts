@@ -1,4 +1,5 @@
 import { defineField, defineType } from "sanity";
+import BulkImageArrayInput from "../components/BulkImageArrayInput";
 
 export const property = defineType({
   name: "property",
@@ -67,6 +68,7 @@ export const property = defineType({
     }),
     defineField({
       name: "gallery", title: "Gallery", type: "array",
+      components: { input: BulkImageArrayInput },
       of: [{
         type: "image",
         options: { hotspot: true },
