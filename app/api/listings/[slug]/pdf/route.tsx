@@ -5,6 +5,7 @@ import { DEMO_LISTINGS, DEMO_DESCRIPTION, type ListingProperty } from "@/lib/dem
 import { formatPrice, localizedField } from "@/lib/utils";
 import { routing } from "@/i18n/routing";
 import PropertyPdfDocument from "@/lib/pdf/PropertyPdfDocument";
+import { hasImageAsset, isStamped, type PropertyImage } from "@/lib/property-images";
 
 // Intl.NumberFormat uses narrow/non-breaking space characters (U+202F,
 // U+00A0) as thousand separators for several locales. Those code points
@@ -50,11 +51,6 @@ async function fetchAsJpeg(url: string): Promise<Buffer | null> {
   }
 }
 
-interface Gallery {
-  asset?: { _ref: string };
-  alt?: string;
-}
-
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ slug: string }> }
@@ -84,28 +80,28 @@ export async function GET(
       property.translations
     ) || DEMO_DESCRIPTION;
 
-  const galleryRaw: (Gallery | string)[] = ((property as any).gallery ?? []).filter(
-    (g: Gallery | string) => typeof g === "string" || g.asset?._ref
-  );
+  const galleryRaw: (PropertyImage | string)[] = ((property as { gallery?: (PropertyImage | string)[] }).gallery ?? [])
+    .filter((g) => typeof g === "string" || hasImageAsset(g));
 
-  // Route property photos through the existing watermark endpoint (same
-  // protection as the web pages) before converting to JPEG for embedding —
-  // react-pdf only supports JPG/PNG/base64, not the webp it returns.
-  const watermarkedUrl = (sanityUrl: string) =>
-    `${origin}/api/watermark?src=${encodeURIComponent(sanityUrl)}`;
+  // Photos with the logo stamped in come straight from Sanity's CDN as JPEG;
+  // any not stamped yet go through the on-the-fly watermark route (webp), so
+  // everything is re-encoded to JPEG for embedding — react-pdf only supports
+  // JPG/PNG/base64.
+  const photoUrl = (image: PropertyImage, width: number, height?: number) => {
+    const builder = urlForImage(image as never).width(width);
+    if (height) builder.height(height);
+    if (isStamped(image)) return builder.format("jpg").quality(85).url();
+    return `${origin}/api/watermark?src=${encodeURIComponent(builder.url())}`;
+  };
 
   const [logoImage, mainImage, ...galleryImages] = await Promise.all([
     fetchAsJpeg(`${origin}/logo.svg`),
-    property.mainImage
-      ? fetchAsJpeg(watermarkedUrl(urlForImage(property.mainImage).width(1200).height(700).url()))
+    hasImageAsset(property.mainImage)
+      ? fetchAsJpeg(photoUrl(property.mainImage, 1200, 700))
       : property.image
       ? fetchAsJpeg(property.image)
       : Promise.resolve(null),
-    ...galleryRaw.slice(0, 6).map((g) =>
-      typeof g === "string"
-        ? fetchAsJpeg(g)
-        : fetchAsJpeg(watermarkedUrl(urlForImage(g as { asset: { _ref: string } }).width(700).url()))
-    ),
+    ...galleryRaw.slice(0, 6).map((g) => (typeof g === "string" ? fetchAsJpeg(g) : fetchAsJpeg(photoUrl(g, 700)))),
   ]);
 
   if (!logoImage) {

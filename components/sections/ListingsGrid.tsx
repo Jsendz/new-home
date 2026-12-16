@@ -12,7 +12,7 @@ import {
   Bed, Bath, Maximize2, MapPin, ArrowRight,
   SlidersHorizontal, Check, X, ChevronDown,
 } from "lucide-react";
-import { urlForImage, watermarkUrl } from "@/lib/sanity";
+import { hasImageAsset, propertyImageProps } from "@/lib/property-images";
 import { formatPrice, localizedField, localizedSlug, cn } from "@/lib/utils";
 import Badge from "@/components/ui/Badge";
 import FadeInUp from "@/components/ui/FadeInUp";
@@ -359,10 +359,10 @@ function MasonryCard({
   locale: string;
   t: (k: string) => string;
 }) {
-  const imageUrl =
-    property.mainImage
-      ? watermarkUrl(urlForImage(property.mainImage).width(900).url())
-      : property.image ?? "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=900&q=80";
+  // 4:3 to match the card's frame, so the crop is what you actually see.
+  const imageProps = hasImageAsset(property.mainImage)
+    ? propertyImageProps(property.mainImage, { width: 900, height: 675 })
+    : { src: property.image ?? "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=900&q=80" };
 
   const title = localizedField(property.title, "title", locale, property.translations);
   const slug = localizedSlug(property.slug.current, locale, property.translations);
@@ -390,7 +390,7 @@ function MasonryCard({
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             >
               <Image
-                src={imageUrl}
+                {...imageProps}
                 alt={property.mainImage?.alt || title}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

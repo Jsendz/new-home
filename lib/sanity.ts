@@ -27,15 +27,18 @@ export function watermarkUrl(sanityImageUrl: string): string {
 // Queries
 const PROPERTY_TRANSLATION_FIELDS = `translations { title_es, title_fr, title_ca, slug_es, slug_fr, slug_ca, description_es, description_fr, description_ca }`;
 const SEO_FIELDS = `seo { metaTitle, metaDescription, ogImage, noIndex }`;
+// Property photos expand their asset just enough to know whether the logo is
+// already stamped in (asset source) and to get a blur placeholder (lqip).
+const PROPERTY_IMAGE = `{ ..., asset->{ _id, url, source, metadata{ lqip, dimensions } } }`;
 
 export const PROPERTIES_QUERY = `*[_type == "property" && defined(slug.current)] | order(_createdAt desc) {
   _id, title, slug, price, bedrooms, bathrooms, sqft,
-  description, mainImage, location, area, status, featured, propertyType, ${PROPERTY_TRANSLATION_FIELDS}
+  description, "mainImage": mainImage${PROPERTY_IMAGE}, location, area, status, featured, propertyType, ${PROPERTY_TRANSLATION_FIELDS}
 }`;
 
 export const FEATURED_PROPERTIES_QUERY = `*[_type == "property" && featured == true && defined(slug.current)] | order(_createdAt desc)[0...6] {
   _id, title, slug, price, bedrooms, bathrooms, sqft,
-  description, mainImage, location, area, status, featured, propertyType, ${PROPERTY_TRANSLATION_FIELDS}
+  description, "mainImage": mainImage${PROPERTY_IMAGE}, location, area, status, featured, propertyType, ${PROPERTY_TRANSLATION_FIELDS}
 }`;
 
 // Matches the requested slug against the English slug or any translated
@@ -49,7 +52,7 @@ export const PROPERTY_BY_SLUG_QUERY = `*[_type == "property" && (
   translations.slug_ca.current == $slug
 )][0] {
   _id, title, slug, price, bedrooms, bathrooms, sqft,
-  description, mainImage, gallery, location, area, address, status, featured, amenities, propertyType, parking,
+  description, "mainImage": mainImage${PROPERTY_IMAGE}, "gallery": gallery[]${PROPERTY_IMAGE}, location, area, address, status, featured, amenities, propertyType, parking,
   ${PROPERTY_TRANSLATION_FIELDS}, ${SEO_FIELDS}
 }`;
 

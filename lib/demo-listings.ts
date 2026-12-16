@@ -2,6 +2,7 @@
 // server components (page.tsx) and client components (ListingsGrid.tsx)
 
 import type { Translations } from "@/lib/utils";
+import type { PropertyImage } from "@/lib/property-images";
 
 export interface PropertyAddress {
   addressLocality?: string;
@@ -32,7 +33,7 @@ export interface ListingProperty {
   description?: string;
   status: "for_sale" | "sold" | "rented";
   propertyType?: string;
-  mainImage?: { asset: { _ref: string }; alt?: string };
+  mainImage?: PropertyImage;
   image?: string;
   seo?: PropertySeo;
   translations?: Translations;

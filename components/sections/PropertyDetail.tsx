@@ -11,7 +11,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { formatPrice, localizedField, localizedSlug, cn } from "@/lib/utils";
 import { localizedPath, localizedUrl } from "@/lib/site";
-import { urlForImage, watermarkUrl } from "@/lib/sanity";
+import { hasImageAsset, propertyImageProps, type PropertyImage } from "@/lib/property-images";
 import { DEMO_LISTINGS, DEMO_DESCRIPTION, type ListingProperty } from "@/lib/demo-listings";
 import PropertyCard from "@/components/ui/PropertyCard";
 import ImageLightbox from "@/components/ui/ImageLightbox";
@@ -20,7 +20,7 @@ import ImageLightbox from "@/components/ui/ImageLightbox";
 export interface PropertyFull extends ListingProperty {
   description?: string;
   amenities?: string[];
-  gallery?: Array<{ asset: { _ref: string }; alt?: string } | string>;
+  gallery?: Array<PropertyImage | string>;
   parking?: number;
 }
 
@@ -104,30 +104,26 @@ export default function PropertyDetail({ property }: { property: PropertyFull })
     locale,
     property.translations
   ) || DEMO_FULL.description!;
-  const galleryRaw = (property.gallery?.length
-    ? property.gallery
-    : (DEMO_FULL.gallery as string[])
-  ).filter((g) => typeof g === "string" || g.asset?._ref);
+  // Every photo on the page: main image first, then the gallery. A photo is
+  // either a Sanity image or a plain URL (demo/stock fallbacks). Each spot
+  // below asks for the size and crop it actually displays.
+  type Photo = { alt: string; source: PropertyImage | string };
+  const galleryPhotos: Photo[] = (property.gallery?.length ? property.gallery : (DEMO_FULL.gallery as string[]))
+    .filter((g) => typeof g === "string" || hasImageAsset(g))
+    .map((g) => ({ alt: (typeof g === "string" ? undefined : g.alt) || `${title} — interior`, source: g }));
+  const mainPhoto: Photo = {
+    alt: property.mainImage?.alt || title,
+    source: hasImageAsset(property.mainImage)
+      ? property.mainImage
+      : property.image ?? "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1200&q=85",
+  };
+  const photos = [mainPhoto, ...galleryPhotos];
 
-  const galleryUrls = galleryRaw.map((g) =>
-    typeof g === "string"
-      ? g
-      : watermarkUrl(urlForImage(g as { asset: { _ref: string } }).width(900).url())
-  );
-  const galleryAlts = galleryRaw.map((g) =>
-    typeof g === "string" ? undefined : g.alt
-  );
+  const photoProps = (photo: Photo, size: { width: number; height?: number }) =>
+    typeof photo.source === "string" ? { src: photo.source } : propertyImageProps(photo.source, size);
 
-  const mainImageUrl =
-    property.mainImage
-      ? watermarkUrl(urlForImage(property.mainImage).width(1200).height(700).url())
-      : property.image ?? "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1200&q=85";
-  const mainImageAlt = property.mainImage?.alt || title;
-
-  const allImages = [
-    { url: mainImageUrl, alt: mainImageAlt },
-    ...galleryUrls.map((url, i) => ({ url, alt: galleryAlts[i] || `${title} — interior` })),
-  ];
+  // Full-screen viewer: the whole, uncropped photo, at up to 2400px wide.
+  const allImages = photos.map((p) => ({ alt: p.alt, image: photoProps(p, { width: 2400 }) }));
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const mobileScrollRef = useRef<HTMLDivElement>(null);
@@ -167,17 +163,17 @@ export default function PropertyDetail({ property }: { property: PropertyFull })
             onScroll={handleMobileScroll}
             className="flex overflow-x-auto snap-x snap-mandatory rounded-2xl [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
           >
-            {allImages.map((img, i) => (
+            {photos.map((photo, i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => setLightboxIndex(i)}
                 className="relative w-full flex-shrink-0 snap-center aspect-[4/3]"
-                aria-label={`View image ${i + 1} of ${allImages.length}`}
+                aria-label={`View image ${i + 1} of ${photos.length}`}
               >
                 <Image
-                  src={img.url}
-                  alt={img.alt || title}
+                  {...photoProps(photo, { width: 900, height: 675 })}
+                  alt={photo.alt}
                   fill
                   priority={i === 0}
                   sizes="100vw"
@@ -217,8 +213,8 @@ export default function PropertyDetail({ property }: { property: PropertyFull })
             onClick={() => setLightboxIndex(0)}
           >
             <Image
-              src={mainImageUrl}
-              alt={mainImageAlt}
+              {...photoProps(mainPhoto, { width: 1200, height: 700 })}
+              alt={mainPhoto.alt}
               fill
               priority
               sizes="(max-width: 1280px) 65vw, 840px"
@@ -229,12 +225,12 @@ export default function PropertyDetail({ property }: { property: PropertyFull })
           {/* Top-right image */}
           <div
             className="relative overflow-hidden group cursor-pointer"
-            onClick={() => galleryUrls[0] && setLightboxIndex(1)}
+            onClick={() => galleryPhotos[0] && setLightboxIndex(1)}
           >
-            {galleryUrls[0] && (
+            {galleryPhotos[0] && (
               <Image
-                src={galleryUrls[0]}
-                alt={galleryAlts[0] || `${title} — interior`}
+                {...photoProps(galleryPhotos[0], { width: 840, height: 470 })}
+                alt={galleryPhotos[0].alt}
                 fill
                 sizes="(max-width: 1280px) 35vw, 420px"
                 className="object-cover group-hover:scale-[1.05] transition-transform duration-500"
@@ -245,12 +241,12 @@ export default function PropertyDetail({ property }: { property: PropertyFull })
           {/* Bottom-right image */}
           <div
             className="relative overflow-hidden group cursor-pointer"
-            onClick={() => galleryUrls[1] && setLightboxIndex(2)}
+            onClick={() => galleryPhotos[1] && setLightboxIndex(2)}
           >
-            {galleryUrls[1] && (
+            {galleryPhotos[1] && (
               <Image
-                src={galleryUrls[1]}
-                alt={galleryAlts[1] || `${title} — interior`}
+                {...photoProps(galleryPhotos[1], { width: 840, height: 470 })}
+                alt={galleryPhotos[1].alt}
                 fill
                 sizes="(max-width: 1280px) 35vw, 420px"
                 className="object-cover group-hover:scale-[1.05] transition-transform duration-500"
@@ -359,7 +355,7 @@ export default function PropertyDetail({ property }: { property: PropertyFull })
             <div className="mb-10">
               <h2 className="font-sans font-medium text-base text-foreground mb-5">{t("gallery")}</h2>
               <div className="grid grid-cols-2 gap-3">
-                {galleryUrls.slice(0, 4).map((url, i) => (
+                {galleryPhotos.slice(0, 4).map((photo, i) => (
                   <motion.div
                     key={i}
                     className="relative aspect-[4/3] rounded-xl overflow-hidden cursor-pointer group"
@@ -368,8 +364,8 @@ export default function PropertyDetail({ property }: { property: PropertyFull })
                     onClick={() => setLightboxIndex(i + 1)}
                   >
                     <Image
-                      src={url}
-                      alt={galleryAlts[i] || `${title} — ${t("gallery").toLowerCase()} ${i + 1}`}
+                      {...photoProps(photo, { width: 900, height: 675 })}
+                      alt={photo.alt}
                       fill
                       sizes="(max-width: 1024px) 50vw, 400px"
                       className="object-cover group-hover:scale-[1.06] transition-transform duration-500"

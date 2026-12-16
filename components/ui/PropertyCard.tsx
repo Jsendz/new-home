@@ -7,7 +7,7 @@ import { Bed, Bath, Maximize2, MapPin } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
 import { formatPrice, localizedField, localizedSlug, type Translations } from "@/lib/utils";
 import { localizedPath } from "@/lib/site";
-import { urlForImage, watermarkUrl } from "@/lib/sanity";
+import { hasImageAsset, propertyImageProps, type PropertyImage } from "@/lib/property-images";
 import Badge from "./Badge";
 
 export interface PropertyCardData {
@@ -20,7 +20,7 @@ export interface PropertyCardData {
   sqft: number | null;
   location: string;
   status: "for_sale" | "sold" | "rented";
-  mainImage?: { asset: { _ref: string }; alt?: string };
+  mainImage?: PropertyImage;
   image?: string;
   translations?: Translations;
 }
@@ -37,10 +37,10 @@ export default function PropertyCard({ property, index = 0 }: PropertyCardProps)
   const title = localizedField(property.title, "title", locale, property.translations);
   const slug = localizedSlug(property.slug.current, locale, property.translations);
 
-  const imageUrl =
-    property.mainImage
-      ? watermarkUrl(urlForImage(property.mainImage).width(800).height(540).url())
-      : property.image ?? "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80";
+  // 4:3 to match the card's frame, so the crop is what you actually see.
+  const imageProps = hasImageAsset(property.mainImage)
+    ? propertyImageProps(property.mainImage, { width: 800, height: 600 })
+    : { src: property.image ?? "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80" };
 
   const statusVariant =
     property.status === "sold"
@@ -68,7 +68,7 @@ export default function PropertyCard({ property, index = 0 }: PropertyCardProps)
             className="h-full w-full"
           >
             <Image
-              src={imageUrl}
+              {...imageProps}
               alt={property.mainImage?.alt || title}
               fill
               className="object-cover"

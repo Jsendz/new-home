@@ -1,6 +1,17 @@
 import { defineField, defineType } from "sanity";
 import BulkImageArrayInput from "../components/BulkImageArrayInput";
 
+// Filled in automatically when a photo is watermarked (see
+// lib/property-watermarking.ts): the unwatermarked upload, kept so photos can
+// be re-stamped if the logo ever changes. Never edited by hand.
+const originalImageField = defineField({
+  name: "original",
+  title: "Original (unwatermarked)",
+  type: "image",
+  hidden: true,
+  readOnly: true,
+});
+
 export const property = defineType({
   name: "property",
   title: "Property",
@@ -64,6 +75,7 @@ export const property = defineType({
           name: "alt", title: "Alt Text", type: "string",
           description: "Describe the image for search engines and screen readers, e.g. \"Sunlit living room with mountain view\". Falls back to the property title.",
         }),
+        originalImageField,
       ],
     }),
     defineField({
@@ -74,6 +86,7 @@ export const property = defineType({
         options: { hotspot: true },
         fields: [
           defineField({ name: "alt", title: "Alt Text", type: "string" }),
+          originalImageField,
         ],
       }],
     }),

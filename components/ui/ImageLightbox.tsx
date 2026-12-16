@@ -6,9 +6,11 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { PropertyImageProps } from "@/lib/property-images";
 
 export interface LightboxImage {
-  url: string;
+  /** Spread onto <Image>: src plus, for Sanity photos, a loader and blur. */
+  image: PropertyImageProps;
   alt?: string;
 }
 
@@ -118,7 +120,7 @@ export default function ImageLightbox({ images, index, open, onClose, onIndexCha
           className="relative w-full h-full"
         >
           <Image
-            src={current.url}
+            {...current.image}
             alt={current.alt || ""}
             fill
             sizes="90vw"
@@ -147,7 +149,7 @@ export default function ImageLightbox({ images, index, open, onClose, onIndexCha
                   : "ring-1 ring-white/20 opacity-50 hover:opacity-80"
               )}
             >
-              <Image src={img.url} alt="" fill sizes="56px" className="object-cover" />
+              <Image {...img.image} alt="" fill sizes="56px" className="object-cover" />
             </button>
           ))}
         </div>
