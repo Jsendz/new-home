@@ -56,8 +56,9 @@ export interface PropertyImageProps {
 /** Props to spread onto <Image>. `height` crops to that aspect ratio
  *  (respecting the editor's hotspot); omit it to keep the whole photo. */
 export function propertyImageProps(image: PropertyImage, size: { width: number; height?: number }): PropertyImageProps {
-  const builder = urlForImage(image as never).width(size.width);
-  if (size.height) builder.height(size.height);
+  // The builder is immutable: each call returns a new one.
+  let builder = urlForImage(image as never).width(size.width);
+  if (size.height) builder = builder.height(size.height);
   const url = builder.url();
 
   const lqip = image.asset?.metadata?.lqip;

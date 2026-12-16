@@ -18,7 +18,9 @@ const styles = StyleSheet.create({
   },
   logo: { width: 24, height: 24, borderRadius: 5 },
   brand: { fontFamily: "Helvetica-Bold", fontSize: 11, color: NAVY, letterSpacing: 1 },
-  heroImage: { width: "100%", height: 260, objectFit: "cover" },
+  // 595×330 (A4 width): matches the 1200×666 crop the route requests, so the
+  // photo isn't cropped again here and its stamped logo stays in frame.
+  heroImage: { width: "100%", height: 330, objectFit: "cover" },
   body: { paddingHorizontal: 36, paddingTop: 20 },
   titleRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4, gap: 12 },
   title: { fontFamily: "Helvetica-Bold", fontSize: 19, color: NAVY, flexGrow: 1, flexShrink: 1 },

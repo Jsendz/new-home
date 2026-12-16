@@ -88,8 +88,9 @@ export async function GET(
   // everything is re-encoded to JPEG for embedding — react-pdf only supports
   // JPG/PNG/base64.
   const photoUrl = (image: PropertyImage, width: number, height?: number) => {
-    const builder = urlForImage(image as never).width(width);
-    if (height) builder.height(height);
+    // The builder is immutable: each call returns a new one.
+    let builder = urlForImage(image as never).width(width);
+    if (height) builder = builder.height(height);
     if (isStamped(image)) return builder.format("jpg").quality(85).url();
     return `${origin}/api/watermark?src=${encodeURIComponent(builder.url())}`;
   };
@@ -97,7 +98,7 @@ export async function GET(
   const [logoImage, mainImage, ...galleryImages] = await Promise.all([
     fetchAsJpeg(`${origin}/logo.svg`),
     hasImageAsset(property.mainImage)
-      ? fetchAsJpeg(photoUrl(property.mainImage, 1200, 700))
+      ? fetchAsJpeg(photoUrl(property.mainImage, 1200, 666))
       : property.image
       ? fetchAsJpeg(property.image)
       : Promise.resolve(null),
