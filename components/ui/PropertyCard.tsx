@@ -91,7 +91,7 @@ export default function PropertyCard({ property, index = 0 }: PropertyCardProps)
           </p>
 
           {/* Title */}
-          <h3 className="font-serif text-lg font-medium text-foreground leading-snug mb-3 group-hover:text-accent transition-colors line-clamp-1">
+          <h3 className="font-sans text-lg font-medium text-foreground leading-snug mb-3 group-hover:text-accent transition-colors line-clamp-1">
             {title}
           </h3>
 
@@ -113,7 +113,7 @@ export default function PropertyCard({ property, index = 0 }: PropertyCardProps)
 
           {/* Price */}
           <div className="flex items-center justify-between">
-            <p className="font-serif text-xl font-semibold text-foreground">
+            <p className="font-sans text-xl font-semibold text-foreground">
               {formatPrice(property.price, locale)}
             </p>
             <span className="text-xs font-medium text-accent border border-accent/30 px-3 py-1 rounded-full hover:bg-accent hover:text-white transition-colors">

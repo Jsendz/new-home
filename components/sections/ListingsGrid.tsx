@@ -413,7 +413,7 @@ function MasonryCard({
             )}
 
             <div className="absolute bottom-0 left-0 right-0 z-10 px-4 pb-4 pt-8">
-              <p className="font-serif text-white text-xl font-semibold leading-none">
+              <p className="font-sans text-white text-xl font-semibold leading-none">
                 {formatPrice(property.price, locale)}
               </p>
             </div>
@@ -434,7 +434,7 @@ function MasonryCard({
               <MapPin size={10} strokeWidth={2.5} />
               {property.location}
             </p>
-            <h3 className="font-serif text-[1.0625rem] font-medium text-foreground leading-snug mb-3 group-hover:text-accent transition-colors line-clamp-1">
+            <h3 className="font-sans text-[1.0625rem] font-medium text-foreground leading-snug mb-3 group-hover:text-accent transition-colors line-clamp-1">
               {title}
             </h3>
             <div className="flex items-center gap-2 flex-wrap">

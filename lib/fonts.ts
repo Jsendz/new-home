@@ -1,9 +1,9 @@
-import { Montserrat, Playfair_Display, Inter } from "next/font/google";
+import { Instrument_Sans, Playfair_Display, Inter } from "next/font/google";
 
-export const montserrat = Montserrat({
+export const instrumentSans = Instrument_Sans({
   weight: ["500", "600", "700"],
   subsets: ["latin"],
-  variable: "--font-montserrat",
+  variable: "--font-instrument-sans",
   display: "swap",
 });
 
@@ -22,4 +22,4 @@ export const inter = Inter({
   display: "swap",
 });
 
-export const fontVariables = `${montserrat.variable} ${playfairDisplay.variable} ${inter.variable}`;
+export const fontVariables = `${instrumentSans.variable} ${playfairDisplay.variable} ${inter.variable}`;

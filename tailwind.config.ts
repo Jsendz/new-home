@@ -22,7 +22,7 @@ const config: Config = {
         muted: "#64748B",
       },
       fontFamily: {
-        display: ["var(--font-montserrat)", "Montserrat", "sans-serif"],
+        display: ["var(--font-instrument-sans)", "Instrument Sans", "sans-serif"],
         serif:   ["var(--font-playfair)", "Georgia", "serif"],
         sans:    ["var(--font-inter)", "system-ui", "sans-serif"],
       },
