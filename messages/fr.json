@@ -277,6 +277,7 @@
     "placeholders_label": "À revoir avant publication"
   },
   "property": {
+    "meta_facts": "{beds, plural, one {# chambre} other {# chambres}} · {baths, plural, one {# salle de bain} other {# salles de bain}}",
     "overview": "Aperçu",
     "amenities": "Équipements",
     "location": "Emplacement",

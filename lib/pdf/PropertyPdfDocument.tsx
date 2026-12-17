@@ -120,8 +120,12 @@ export default function PropertyPdfDocument({
             ))}
           </View>
 
-          <Text style={styles.sectionLabel}>{labels.overviewLabel}</Text>
-          <Text style={styles.description}>{description}</Text>
+          {description ? (
+            <>
+              <Text style={styles.sectionLabel}>{labels.overviewLabel}</Text>
+              <Text style={styles.description}>{description}</Text>
+            </>
+          ) : null}
 
           {galleryImages.length > 0 && (
             <>

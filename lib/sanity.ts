@@ -8,6 +8,10 @@ export const sanityClient = createClient({
   apiVersion: "2024-01-01",
   useCdn: process.env.NODE_ENV === "production",
   token: process.env.SANITY_API_TOKEN,
+  // Never show unpublished work. With a token and this API version the default
+  // is "raw", which returns drafts too: an unpublished property would appear on
+  // the site and in the sitemap, and edited ones would be listed twice.
+  perspective: "published",
 });
 
 const builder = createImageUrlBuilder(sanityClient);

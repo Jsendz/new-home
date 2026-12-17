@@ -3,7 +3,6 @@ import { routing } from "@/i18n/routing";
 import { localizedUrl } from "@/lib/site";
 import { localizedSlug, type Translations } from "@/lib/utils";
 import { sanityClient, PROPERTY_LOCALIZED_SLUGS_QUERY, BLOG_SLUGS_QUERY } from "@/lib/sanity";
-import { DEMO_LISTINGS } from "@/lib/demo-listings";
 import { DEMO_POSTS } from "@/lib/demo-blog";
 
 const STATIC_PATHS = ["", "/about", "/contact", "/listings", "/blog"];
@@ -29,7 +28,8 @@ function localizedEntry(pathForLocale: (locale: string) => string): MetadataRout
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  let propertyRows: LocalizedSlugRow[] = DEMO_LISTINGS.map((p) => ({ slug: p.slug.current }));
+  // Only real listings: demo properties must never be submitted to search engines.
+  let propertyRows: LocalizedSlugRow[] = [];
   let blogSlugs: string[] = DEMO_POSTS.map((p) => p.slug.current);
 
   try {

@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { sanityClient, PROPERTIES_QUERY } from "@/lib/sanity";
@@ -39,7 +38,7 @@ export default async function ListingsPage({ params }: Props) {
   try {
     properties = await sanityClient.fetch(PROPERTIES_QUERY);
   } catch {
-    // Sanity not configured — falls back to demo data in ListingsGrid
+    // Sanity unavailable — the grid shows its empty state
   }
 
   return (
@@ -58,9 +57,7 @@ export default async function ListingsPage({ params }: Props) {
         />
         <section className="section-padding bg-background">
           <div className="container-site">
-            <Suspense fallback={null}>
-              <ListingsGrid properties={properties} />
-            </Suspense>
+            <ListingsGrid properties={properties} />
           </div>
         </section>
       </PageTransition>

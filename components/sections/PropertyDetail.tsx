@@ -12,7 +12,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { formatPrice, localizedField, localizedSlug, cn } from "@/lib/utils";
 import { localizedPath, localizedUrl } from "@/lib/site";
 import { hasImageAsset, propertyImageProps, type PropertyImage } from "@/lib/property-images";
-import { DEMO_LISTINGS, DEMO_DESCRIPTION, type ListingProperty } from "@/lib/demo-listings";
+import type { ListingProperty } from "@/lib/demo-listings";
 import PropertyCard from "@/components/ui/PropertyCard";
 import ImageLightbox from "@/components/ui/ImageLightbox";
 
@@ -24,24 +24,10 @@ export interface PropertyFull extends ListingProperty {
   parking?: number;
 }
 
-// ── Demo fill for missing Sanity data ──────────────────────────────────────
-const DEMO_FULL: Partial<PropertyFull> = {
-  description: DEMO_DESCRIPTION,
-  amenities: [
-    "Underfloor Heating", "In-unit Laundry", "Hardwood Floors",
-    "Stainless Appliances", "Private Balcony", "Covered Parking",
-    "Storage Unit", "Pet Friendly", "Ski Storage",
-  ],
-  gallery: [
-    "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=900&q=80",
-    "https://images.unsplash.com/photo-1616137466211-f939a420be84?w=900&q=80",
-    "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=900&q=80",
-    "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900&q=80",
-  ],
-};
-
-function getAccordionSections(t: ReturnType<typeof useTranslations>) {
-  return [
+// Missing fields are left empty (and their sections hidden) rather than filled
+// with demo text or stock photos: a real listing must never show invented data.
+function getAccordionSections(t: ReturnType<typeof useTranslations>, property: PropertyFull) {
+  const sections = [
     {
       key: "details",
       label: t("overview"),
@@ -53,7 +39,7 @@ function getAccordionSections(t: ReturnType<typeof useTranslations>) {
             [t("beds_label"),   p.bedrooms],
             [t("baths_label"),  p.bathrooms],
             [t("sqft_label"),   p.sqft != null ? `${p.sqft.toLocaleString("en-US")} m²` : "—"],
-            [t("parking_label"), p.parking ?? 1],
+            [t("parking_label"), p.parking ?? "—"],
           ].map(([k, v]) => (
             <div key={String(k)}>
               <dt className="text-muted text-[11px] uppercase tracking-wider mb-0.5">{k}</dt>
@@ -76,7 +62,7 @@ function getAccordionSections(t: ReturnType<typeof useTranslations>) {
       key: "amenities",
       label: t("amenities"),
       content: (p: PropertyFull) => {
-        const list = p.amenities ?? DEMO_FULL.amenities ?? [];
+        const list = p.amenities ?? [];
         return (
           <ul className="grid grid-cols-2 gap-x-6 gap-y-2">
             {list.map((a) => (
@@ -90,25 +76,28 @@ function getAccordionSections(t: ReturnType<typeof useTranslations>) {
       },
     },
   ];
+  return sections.filter((s) => s.key !== "amenities" || (property.amenities?.length ?? 0) > 0);
 }
 
 // ── Main component ─────────────────────────────────────────────────────────
-export default function PropertyDetail({ property }: { property: PropertyFull }) {
+export default function PropertyDetail({
+  property,
+  similar = [],
+}: {
+  property: PropertyFull;
+  /** Other real listings to suggest below this one. */
+  similar?: ListingProperty[];
+}) {
   const locale = useLocale();
   const t      = useTranslations("property");
 
   const title = localizedField(property.title, "title", locale, property.translations);
-  const desc  = localizedField(
-    property.description ?? DEMO_FULL.description,
-    "description",
-    locale,
-    property.translations
-  ) || DEMO_FULL.description!;
+  const desc  = localizedField(property.description, "description", locale, property.translations);
   // Every photo on the page: main image first, then the gallery. A photo is
   // either a Sanity image or a plain URL (demo/stock fallbacks). Each spot
   // below asks for the size and crop it actually displays.
   type Photo = { alt: string; source: PropertyImage | string };
-  const galleryPhotos: Photo[] = (property.gallery?.length ? property.gallery : (DEMO_FULL.gallery as string[]))
+  const galleryPhotos: Photo[] = (property.gallery ?? [])
     .filter((g) => typeof g === "string" || hasImageAsset(g))
     .map((g) => ({ alt: (typeof g === "string" ? undefined : g.alt) || `${title} — interior`, source: g }));
   const mainPhoto: Photo = {
@@ -134,9 +123,7 @@ export default function PropertyDetail({ property }: { property: PropertyFull })
     setMobileSlide(Math.min(Math.round(el.scrollLeft / el.clientWidth), allImages.length - 1));
   };
 
-  const similarProperties = DEMO_LISTINGS
-    .filter((p) => p._id !== property._id && p.status === "for_sale")
-    .slice(0, 3);
+  const similarProperties = similar.slice(0, 3);
 
   const slug = localizedSlug(property.slug.current, locale, property.translations);
   const propertyUrl = localizedUrl(locale, `/listings/${slug}`);
@@ -335,14 +322,16 @@ export default function PropertyDetail({ property }: { property: PropertyFull })
             </div>
 
             {/* Description */}
-            <div className="mb-8">
-              <h2 className="font-sans font-medium text-base text-foreground mb-3">{t("overview")}</h2>
-              <p className="text-sm text-muted leading-relaxed">{desc}</p>
-            </div>
+            {desc && (
+              <div className="mb-8">
+                <h2 className="font-sans font-medium text-base text-foreground mb-3">{t("overview")}</h2>
+                <p className="text-sm text-muted leading-relaxed whitespace-pre-line">{desc}</p>
+              </div>
+            )}
 
             {/* Accordions */}
             <div className="mb-10 border-t border-border">
-              {getAccordionSections(t).map(({ key, label, content }) => (
+              {getAccordionSections(t, property).map(({ key, label, content }) => (
                 <Accordion key={key} label={label}>
                   {content(property)}
                 </Accordion>
@@ -350,7 +339,7 @@ export default function PropertyDetail({ property }: { property: PropertyFull })
             </div>
 
             {/* Gallery grid */}
-            <div className="mb-10">
+            {galleryPhotos.length > 0 && <div className="mb-10">
               <h2 className="font-sans font-medium text-base text-foreground mb-5">{t("gallery")}</h2>
               <div className="grid grid-cols-2 gap-3">
                 {galleryPhotos.slice(0, 4).map((photo, i) => (
@@ -371,7 +360,7 @@ export default function PropertyDetail({ property }: { property: PropertyFull })
                   </motion.div>
                 ))}
               </div>
-            </div>
+            </div>}
 
             {/* Location map placeholder */}
             <div>

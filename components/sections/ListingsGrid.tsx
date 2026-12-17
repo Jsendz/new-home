@@ -4,7 +4,6 @@ import { useState, useMemo, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { localizedPath } from "@/lib/site";
 import { ANDORRA_PARISHES, PRICE_MIN, PRICE_MAX, PRICE_STEP } from "@/lib/andorra";
@@ -19,9 +18,8 @@ import FadeInUp from "@/components/ui/FadeInUp";
 import RangeSlider from "@/components/ui/RangeSlider";
 
 // ── Types & demo data (imported + re-exported from shared lib) ────────────
-import { DEMO_LISTINGS, type ListingProperty } from "@/lib/demo-listings";
+import type { ListingProperty } from "@/lib/demo-listings";
 export type { ListingProperty };
-export { DEMO_LISTINGS };
 
 // ── Filter config ──────────────────────────────────────────────────────────
 type StatusFilter = "all" | "for_sale" | "sold" | "rented";
@@ -45,9 +43,8 @@ interface ListingsGridProps {
 export default function ListingsGrid({ properties }: ListingsGridProps) {
   const t      = useTranslations("listings");
   const locale = useLocale();
-  const items  = properties?.length ? properties : DEMO_LISTINGS;
+  const items  = properties ?? [];
 
-  const searchParams = useSearchParams();
 
   const statusOptions: { key: StatusFilter; label: string }[] = [
     { key: "all",      label: t("status.all") },
@@ -70,6 +67,9 @@ export default function ListingsGrid({ properties }: ListingsGridProps) {
   const [sidebarOpen,  setSidebarOpen]  = useState(false);
 
   useEffect(() => {
+    // Read from window, not useSearchParams(): that hook would opt the whole
+    // grid out of server rendering, leaving /listings empty for crawlers.
+    const searchParams = new URLSearchParams(window.location.search);
     const s = searchParams.get("status");
     if (s === "for_sale" || s === "sold" || s === "rented") setStatus(s);
 
@@ -113,7 +113,11 @@ export default function ListingsGrid({ properties }: ListingsGridProps) {
       out = out.filter((p) => p.propertyType && typeFilters.has(p.propertyType));
     if (cityFilters.size > 0)
       out = out.filter((p) => cityFilters.has(p.area || p.location?.split(", ").pop() || ""));
-    out = out.filter((p) => p.price >= priceRange[0] && p.price <= priceRange[1]);
+    // The slider's top stop reads "€1.5M+", so at the maximum there's no upper
+    // limit: pricier properties must still show.
+    out = out.filter((p) =>
+      p.price >= priceRange[0] && (priceRange[1] >= PRICE_MAX || p.price <= priceRange[1])
+    );
     if (sort === "price_asc")  out.sort((a, b) => a.price - b.price);
     if (sort === "price_desc") out.sort((a, b) => b.price - a.price);
     return out;

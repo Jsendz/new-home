@@ -26,7 +26,11 @@ const LOCALES = [
 export default function Navbar() {
   const t        = useTranslations("nav");
   const locale   = useLocale();
-  const pathname = usePathname();
+  // Catalan pages are served unprefixed ("/about") but rendered internally as
+  // "/ca/about", so the server and browser saw different paths: the active
+  // link's underline then existed only in the browser and broke hydration.
+  // Strip the default-locale prefix so both compare the same path.
+  const pathname = usePathname().replace(/^\/ca(?=\/|$)/, "") || "/";
 
   const [scrolled, setScrolled] = useState(false);
   const [open,     setOpen]     = useState(false);

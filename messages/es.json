@@ -277,6 +277,7 @@
     "placeholders_label": "Necesita revisión antes de publicar"
   },
   "property": {
+    "meta_facts": "{beds, plural, one {# habitación} other {# habitaciones}} · {baths, plural, one {# baño} other {# baños}}",
     "overview": "Resumen",
     "amenities": "Comodidades",
     "location": "Ubicación",

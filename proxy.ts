@@ -9,7 +9,9 @@ export const config = {
     "/",
     // Set a cookie to remember the previous locale for all requests that have a locale prefix
     "/(es|fr)/:path*",
-    // Exclude files with extensions, api routes, _next
-    "/((?!_next|api|studio|favicon.ico|.*\\..*).*)",
+    // Exclude real files (by extension), api routes, _next. Only known file
+    // extensions are skipped, so a page slug containing a "." (e.g. one ending
+    // in a full stop) still goes through locale routing instead of 404ing.
+    "/((?!_next|api|studio|.*\\.(?:svg|png|jpe?g|gif|webp|avif|ico|txt|xml|json|js|css|map|woff2?|pdf|webmanifest)$).*)",
   ],
 };

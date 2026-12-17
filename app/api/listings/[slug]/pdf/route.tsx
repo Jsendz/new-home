@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { sanityClient, PROPERTY_BY_SLUG_QUERY, urlForImage } from "@/lib/sanity";
-import { DEMO_LISTINGS, DEMO_DESCRIPTION, type ListingProperty } from "@/lib/demo-listings";
+import type { ListingProperty } from "@/lib/demo-listings";
 import { formatPrice, localizedField } from "@/lib/utils";
 import { routing } from "@/i18n/routing";
 import PropertyPdfDocument from "@/lib/pdf/PropertyPdfDocument";
@@ -28,13 +28,7 @@ const MESSAGE_LOADERS: Record<string, () => Promise<{ default: any }>> = {
 };
 
 async function getProperty(slug: string): Promise<ListingProperty | null> {
-  let property: ListingProperty | null = null;
-  try {
-    property = await sanityClient.fetch(PROPERTY_BY_SLUG_QUERY, { slug });
-  } catch {
-    // Sanity not configured — fall back to demo data
-  }
-  return property ?? DEMO_LISTINGS.find((p) => p.slug.current === slug) ?? null;
+  return sanityClient.fetch<ListingProperty | null>(PROPERTY_BY_SLUG_QUERY, { slug }).catch(() => null);
 }
 
 async function toJpegBuffer(source: ArrayBuffer): Promise<Buffer> {
@@ -72,13 +66,7 @@ export async function GET(
   const t = messages.property;
 
   const title = localizedField(property.title, "title", locale, property.translations);
-  const description =
-    localizedField(
-      property.description ?? DEMO_DESCRIPTION,
-      "description",
-      locale,
-      property.translations
-    ) || DEMO_DESCRIPTION;
+  const description = localizedField(property.description, "description", locale, property.translations);
 
   const galleryRaw: (PropertyImage | string)[] = ((property as { gallery?: (PropertyImage | string)[] }).gallery ?? [])
     .filter((g) => typeof g === "string" || hasImageAsset(g));

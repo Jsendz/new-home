@@ -2,13 +2,9 @@ import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import { ArrowRight } from "lucide-react";
 import { localizedPath } from "@/lib/site";
-import { DEMO_LISTINGS } from "@/lib/demo-listings";
 import PropertyCard, { type PropertyCardData } from "@/components/ui/PropertyCard";
 import FadeInUp from "@/components/ui/FadeInUp";
 import SectionLabel from "@/components/ui/SectionLabel";
-
-// Shown before Sanity is connected — first 3 of the shared demo dataset
-const DEMO_PROPERTIES: PropertyCardData[] = DEMO_LISTINGS.slice(0, 3);
 
 interface FeaturedListingsProps {
   properties?: PropertyCardData[];
@@ -17,7 +13,9 @@ interface FeaturedListingsProps {
 export default function FeaturedListings({ properties }: FeaturedListingsProps) {
   const t = useTranslations("listings");
   const locale = useLocale();
-  const items = properties?.length ? properties : DEMO_PROPERTIES;
+  const items = properties ?? [];
+  // No real featured listings: hide the section rather than show demo ones.
+  if (items.length === 0) return null;
 
   return (
     <section className="section-padding bg-background">
