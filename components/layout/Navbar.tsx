@@ -109,7 +109,7 @@ export default function Navbar() {
               href={localizedPath(locale, "/contact")}
               className="text-sm font-semibold px-5 py-2 rounded-full bg-accent text-white hover:bg-accent-dark active:scale-95 transition-all duration-200"
             >
-              {t("contact")}
+              {t("sell")}
             </Link>
           </div>
 
@@ -196,7 +196,7 @@ export default function Navbar() {
                     href={localizedPath(locale, "/contact")}
                     className="bg-accent text-white text-sm font-semibold px-6 py-3 rounded-full text-center hover:bg-accent-dark transition-colors"
                   >
-                    {t("contact")}
+                    {t("sell")}
                   </Link>
 
                   <div className="flex items-center gap-2 justify-center pt-1">

@@ -316,20 +316,18 @@ export default function PropertyDetail({ property }: { property: PropertyFull })
             </div>
 
             {/* Stats row */}
-            <div className="flex flex-wrap items-center gap-3 mb-8">
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-4 mb-8">
               {[
                 { icon: Maximize2, label: t("sqft_label"),  value: property.sqft != null ? `${property.sqft.toLocaleString("en-US")} m²` : "—" },
                 { icon: Bed,       label: t("beds_label"),  value: property.bedrooms },
                 { icon: Bath,      label: t("baths_label"), value: property.bathrooms },
                 { icon: Home,      label: t("type_label"),  value: property.propertyType ?? "—" },
               ].map(({ icon: Icon, label, value }) => (
-                <div
-                  key={label}
-                  className="flex items-center gap-2 bg-card rounded-xl px-4 py-2.5 border border-border"
-                >
-                  <Icon size={14} strokeWidth={1.8} className="text-accent" />
-                  <div>
-                    <p className="text-[10px] text-muted uppercase tracking-wider leading-none mb-0.5">{label}</p>
+                <div key={label}>
+                  {/* Label spans the full width; icon sits beside the value below it */}
+                  <p className="text-[10px] text-muted uppercase tracking-wider leading-none mb-1.5">{label}</p>
+                  <div className="flex items-center gap-2">
+                    <Icon size={14} strokeWidth={1.8} className="text-accent shrink-0" />
                     <p className="text-sm font-semibold text-foreground leading-none">{value}</p>
                   </div>
                 </div>
